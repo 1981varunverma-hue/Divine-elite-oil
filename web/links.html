@@ -76,7 +76,7 @@ td small{color:var(--muted)}
     <span class="rt">⭐ हमें रिव्यू दें</span>
     <span class="rs">1 मिनट · स्टार दें और अपनी बात लिखें</span>
   </a>
-  <a class="lnk" id="glink" hidden target="_blank" rel="noopener" href="#">
+  <a class="lnk" id="glink" target="_blank" rel="noopener" href="https://g.page/r/CVJDWa6HcJbbEBI/review">
     <span class="ic" aria-hidden="true" style="background:#fff;color:#4285f4;font:800 22px/1 Arial,sans-serif">G</span>
     <span>Google पर रिव्यू दें<small>Google Maps पर ⭐⭐⭐⭐⭐ दें</small></span>
   </a>
@@ -123,6 +123,6 @@ td small{color:var(--muted)}
 // Google review link comes from the app's settings (Firestore meta/public).
 fetch("https://firestore.googleapis.com/v1/projects/divine-elite-oil/databases/(default)/documents/meta/public?key=AIzaSyA6F90GWiPnzWtv7BRVQWNBitjpwlgrKCs")
   .then(r=>r.ok?r.json():null).then(j=>{ const g=j&&j.fields&&j.fields.googleUrl&&j.fields.googleUrl.stringValue;
-    if(g&&/^https:\/\//.test(g)){ const a=document.getElementById("glink"); a.href=g; a.hidden=false; } }).catch(()=>{});
+    if(g&&/^https:\/\//.test(g)){ document.getElementById("glink").href=g; } }).catch(()=>{});
 </script>
 </body></html>

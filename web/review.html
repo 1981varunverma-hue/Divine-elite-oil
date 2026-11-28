@@ -90,7 +90,7 @@ $("#go").onclick=async()=>{
 };
 function done(code,data){
   $("#form").hidden=true; $("#done").hidden=false; $("#code").textContent=code; $("#discTxt").textContent=discText();
-  if(pub.googleUrl){ const g=$("#gbtn"); g.href=pub.googleUrl; g.hidden=false; }
+  { const g=$("#gbtn"); g.href=pub.googleUrl||"https://g.page/r/CVJDWa6HcJbbEBI/review"; g.hidden=false; }
   $("#story").onclick=()=>shareStory(data);
   window.scrollTo(0,0);
 }
