@@ -10,46 +10,34 @@ main{max-width:480px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-lef
 h1{font-family:"Baloo 2",Mukta,sans-serif;font-size:1.6rem;margin:0;text-align:center;color:var(--green)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .stars{display:flex;justify-content:center;gap:6px}.stars button{font-size:2.6rem;line-height:1;background:none;border:0;cursor:pointer;color:#d8d2bf;padding:0 2px}.stars button.on{color:#e3a917}
-.tags{display:flex;flex-wrap:wrap;gap:8px}.tags button{font:inherit;font-size:.95rem;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--fg);cursor:pointer}.tags button[aria-pressed=true]{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
 label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
 input,textarea{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcf8;color:var(--fg)}textarea{min-height:90px}
 .btn{font:inherit;font-size:1.05rem;font-weight:700;padding:13px 16px;border-radius:12px;border:0;cursor:pointer;text-align:center;text-decoration:none;display:block}
 .primary{background:var(--green);color:#fff}.ig{background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888);color:#fff}.g{background:#fff;color:#1a73e8;border:1px solid var(--line)}
-.code{font-family:"Baloo 2",monospace;font-size:2.4rem;font-weight:800;letter-spacing:.2em;text-align:center;color:var(--green);background:var(--gold-soft);border:2px dashed var(--gold);border-radius:14px;padding:6px}
-.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
-.cats button{flex:none;font:inherit;font-size:.9rem;font-weight:600;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#fbfcf8;color:var(--fg);cursor:pointer}
-.cats button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
-.picked{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;background:var(--gold-soft)}
-.picked span{font-size:.9rem;font-weight:600;background:#fff;border-radius:99px;padding:3px 10px;border:1px solid var(--gold)}
 .muted{color:var(--muted);font-size:.9rem;margin:0}.err{color:var(--red)}.center{text-align:center}
 </style></head>
 <body><main>
 <img class="logo" src="logo.png" alt="Divine Elite Oil">
 <div id="form">
   <h1>आपको हमारा तेल कैसा लगा?</h1>
-  <p class="muted center" id="offer">रिव्यू दें और अभी के बिल पर छूट पाएँ 🎁</p>
+  <p class="muted center">अपनी सच्ची राय बताइए, अच्छी हो या कोई कमी हो 🙏</p>
   <div class="card">
     <div class="stars" id="stars" role="radiogroup" aria-label="स्टार"></div>
-    <div><b>नीचे से चुनें</b> <span class="muted" id="selc">(जितने पसंद हों दबाएँ, ज़्यादा से ज़्यादा 8)</span></div>
-    <div class="cats" id="cats" role="tablist"></div>
-    <div class="tags" id="tags"></div>
-    <div class="picked" id="picked" hidden></div>
-    <label>अपनी बात लिखें (ज़रूरी नहीं)<textarea id="txt" maxlength="600" placeholder="जैसे: हमारा पूरा परिवार अब यही तेल इस्तेमाल करता है"></textarea></label>
+    <label>अपने शब्दों में लिखें (ज़रूरी नहीं)<textarea id="txt" maxlength="600"></textarea></label>
     <label>आपका नाम<input id="nm" maxlength="60" autocomplete="name"></label>
-    <label>मोबाइल नंबर (छूट के लिए)<input id="ph" maxlength="15" inputmode="tel" autocomplete="tel"></label>
+    <label>मोबाइल नंबर (ज़रूरी नहीं)<input id="ph" maxlength="15" inputmode="tel" autocomplete="tel"></label>
     <p class="err" id="err" hidden></p>
-    <button class="btn primary" id="go">रिव्यू भेजें और छूट पाएँ</button>
+    <button class="btn primary" id="go">रिव्यू भेजें</button>
   </div>
 </div>
 <div id="done" hidden>
   <h1>धन्यवाद! 🙏</h1>
   <div class="card">
-    <p class="center" style="margin:0">आपका छूट कोड (<b id="discTxt"></b>)</p>
-    <div class="code" id="code"></div>
-    <p class="center" style="margin:0"><b>यह कोड काउंटर पर दिखाएँ।</b> आपके अभी के बिल में छूट लगेगी या उतने पैसे वापस (कैशबैक) मिलेंगे। एक कोड एक बार चलेगा।</p>
+    <p class="center" style="margin:0">आपका रिव्यू हमें मिल गया।</p>
+    <a class="btn g" id="gbtn" target="_blank" rel="noopener" hidden>⭐ Google पर अपना रिव्यू लिखें</a>
+    <p class="muted center">चाहें तो Google पर भी अपने शब्दों में राय लिखें।</p>
     <button class="btn ig" id="story">📸 Instagram स्टोरी में शेयर करें</button>
-    <p class="muted center">स्टोरी में <b>@divineeliteoil</b> को टैग ज़रूर करें</p>
-    <a class="btn g" id="gbtn" target="_blank" rel="noopener" hidden>⭐ Google पर भी रिव्यू लिखें</a>
+    <p class="muted center">स्टोरी में <b>@divineeliteoil</b> को टैग करें</p>
     <a class="btn g" href="links.html">Instagram · Facebook · WhatsApp ग्रुप</a>
   </div>
 </div>
@@ -60,36 +48,23 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
 import { firebaseConfig } from "./config.js";
 const db=getFirestore(initializeApp(firebaseConfig));
 const $=s=>document.querySelector(s);
-const CATS={"⭐ तारीफ़": ["ऑसम 👌", "माइंड ब्लोइंग 🤩", "एकदम बढ़िया 👍", "लाजवाब ✨", "सबसे बेस्ट तेल 🏆", "10 में से 10 💯", "दिल खुश हो गया 😊", "उम्मीद से बढ़कर निकला 🙌", "शानदार क्वालिटी 🌟", "एक बार लिया, अब हमेशा यही लेंगे", "सबको सलाह दूँगा 👍", "Highly recommended 👍", "Excellent quality 🌟", "कमाल का तेल 🔥", "Best oil in Gurugram 🏆"], "💯 शुद्धता": ["एकदम शुद्ध 💯", "100% शुद्ध तेल", "कोई मिलावट नहीं ✅", "बिना केमिकल का तेल", "असली कच्ची घानी का तेल", "रिफ़ाइंड नहीं, असली तेल", "सरसों की असली झांस 🌼", "Pure & natural 🌿", "No adulteration ✅", "शुद्धता पर पूरा भरोसा 🙏", "बाज़ार के तेल से कहीं बेहतर", "आँखों के सामने निकला हुआ तेल"], "🌾 कोल्ड प्रेस": ["असली कोल्ड प्रेस्ड तेल", "लकड़ी की घानी जैसा 🪵", "पुराने ज़माने वाला असली तेल", "तेल का रंग एकदम नेचुरल", "गाढ़ा और असली तेल", "ताज़ा निकला हुआ तेल", "Cold pressed quality 👌", "पोषक तत्व बचे रहते हैं", "धीमी घानी का असली स्वाद", "प्रोसेसिंग नहीं, सीधा बीज से तेल", "Fresh & natural oil"], "😋 स्वाद": ["खाने का स्वाद बढ़ गया 😋", "सब्ज़ी का स्वाद दोगुना", "अचार के लिए एकदम सही 🥭", "पराठे और पूरी लाजवाब", "तड़का बहुत बढ़िया लगता है", "घर का खाना और स्वादिष्ट", "बच्चों को भी पसंद आया 👧", "माँ के हाथ वाला स्वाद", "Tastes amazing 😋", "तेल कम लगता है, स्वाद ज़्यादा", "पकौड़े एकदम कुरकुरे बने", "दाल-सब्ज़ी में जान आ गई", "Perfect for cooking 🍳"], "💪 सेहत": ["सेहत के लिए बढ़िया 💪", "दिल के लिए अच्छा तेल ❤️", "पेट हल्का रहता है", "डॉक्टर ने भी यही बताया 👨‍⚕️", "बालों में लगाने से फ़ायदा 💆", "मालिश के लिए बेहतरीन", "जोड़ों के दर्द में आराम", "त्वचा के लिए अच्छा ✨", "बच्चों की मालिश के लिए बढ़िया 👶", "बुज़ुर्गों के लिए भरोसेमंद", "Healthy choice for family 💚", "अलसी का तेल सेहत का खज़ाना"], "🙏 सर्विस": ["अच्छी सर्विस 🙏", "बहुत अच्छा व्यवहार 😊", "समय पर डिलीवरी 🚚", "घर तक पहुँचाया, धन्यवाद", "सही जानकारी दी", "पैकिंग बहुत अच्छी 📦", "पूरी मात्रा मिली, कोई कमी नहीं", "WhatsApp पर तुरंत जवाब", "बिल तुरंत WhatsApp पर मिल गया", "दुकान साफ़-सुथरी", "Great service 🙏", "भरोसेमंद दुकान", "स्टाफ़ बहुत मददगार", "ऑर्डर करना आसान"], "💰 दाम": ["दाम एकदम सही 👍", "क्वालिटी के हिसाब से सस्ता", "पैसे वसूल 💰", "कोई छिपा खर्च नहीं", "ईमानदार दाम", "Value for money 💰", "बाज़ार से बेहतर रेट", "छूट देकर खुश कर दिया 🎁", "सही तौल, सही दाम ⚖️", "थोक में भी अच्छा रेट"], "👨‍👩‍👧 भरोसा": ["पूरा परिवार यही तेल खाता है", "सालों से ग्राहक हैं", "रिश्तेदारों को भी बताया", "मोहल्ले में सबसे अच्छा तेल", "भरोसे का दूसरा नाम Divine", "हमेशा एक जैसी क्वालिटी", "Divine Elite Oil = शुद्धता", "हर बार उतना ही अच्छा", "Family's favourite 💚", "यहाँ से लेकर सुकून मिलता है", "नारियल तेल भी बहुत बढ़िया 🥥", "मूंगफली तेल का जवाब नहीं 🥜", "तिल का तेल एकदम असली"]};
-let rating=5, tags=new Set(), pub={}, cat=Object.keys(CATS)[0];
+let rating=0, pub={};
 function drawStars(){ $("#stars").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===rating}" aria-label="${n} स्टार" class="${n<=rating?"on":""}" data-n="${n}">★</button>`).join(""); document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ rating=+b.dataset.n; drawStars(); }); }
 drawStars();
-const MAXT=8;
-function drawTags(){
-  $("#cats").innerHTML=Object.keys(CATS).map(k=>`<button type="button" role="tab" aria-selected="${k===cat}">${k}</button>`).join("");
-  document.querySelectorAll("#cats button").forEach(b=>b.onclick=()=>{ cat=b.textContent; drawTags(); });
-  $("#tags").innerHTML=CATS[cat].map(t=>`<button type="button" aria-pressed="${tags.has(t)}">${t}</button>`).join("");
-  document.querySelectorAll("#tags button").forEach(b=>b.onclick=()=>{ const t=b.textContent;
-    if(tags.has(t)) tags.delete(t); else { if(tags.size>=MAXT){ $("#selc").textContent="(ज़्यादा से ज़्यादा 8 चुन सकते हैं)"; return; } tags.add(t); }
-    drawTags(); });
-  const pk=$("#picked"); pk.hidden=!tags.size; pk.innerHTML=[...tags].map(t=>`<span>${t}</span>`).join("");
-  $("#selc").textContent=tags.size?`(${tags.size} चुने, ज़्यादा से ज़्यादा 8)`:"(जितने पसंद हों दबाएँ, ज़्यादा से ज़्यादा 8)";
-}
-drawTags();
-const discText=()=>pub.discType==="flat"?"₹"+(pub.discValue||50)+" की छूट":(pub.discValue||5)+"% छूट";
-getDoc(doc(db,"meta","public")).then(s=>{ pub=s.exists()?s.data():{}; $("#offer").textContent="रिव्यू दें और अभी के बिल पर "+discText()+" पाएँ 🎁"; }).catch(()=>{});
+getDoc(doc(db,"meta","public")).then(s=>{ pub=s.exists()?s.data():{}; }).catch(()=>{});
 const newCode=()=>{ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let c=""; for(let i=0;i<6;i++) c+=A[Math.floor(Math.random()*A.length)]; return c; };
 $("#go").onclick=async()=>{
   const name=$("#nm").value.trim(), phone=$("#ph").value.replace(/[^\d+]/g,"").slice(0,15), text=$("#txt").value.trim().slice(0,600), err=$("#err");
+  if(!rating){ err.hidden=false; err.textContent="स्टार चुनें"; return; }
   if(!name){ err.hidden=false; err.textContent="अपना नाम लिखें"; return; }
-  if(phone.replace(/\D/g,"").length<10){ err.hidden=false; err.textContent="10 अंक का मोबाइल नंबर लिखें"; return; }
+  if(phone&&phone.replace(/\D/g,"").length<10){ err.hidden=false; err.textContent="मोबाइल नंबर 10 अंक का लिखें, या खाली छोड़ दें"; return; }
   err.hidden=true; const btn=$("#go"); btn.disabled=true; btn.textContent="भेज रहे हैं…";
-  const data={rating,tags:[...tags],text,name:name.slice(0,60),phone,createdAt:Date.now(),used:false};
+  const data={rating,tags:[],text,name:name.slice(0,60),phone,createdAt:Date.now(),used:false};
   for(let i=0;i<4;i++){ const code=newCode();
-    try{ await setDoc(doc(db,"reviews",code),data); return done(code,data); }catch(e){ if(i===3){ err.hidden=false; err.textContent="भेज नहीं पाए, इंटरनेट देखकर फिर कोशिश करें"; btn.disabled=false; btn.textContent="रिव्यू भेजें और छूट पाएँ"; } } }
+    try{ await setDoc(doc(db,"reviews",code),data); return done(code,data); }catch(e){ if(i===3){ err.hidden=false; err.textContent="भेज नहीं पाए, इंटरनेट देखकर फिर कोशिश करें"; btn.disabled=false; btn.textContent="रिव्यू भेजें"; } } }
 };
 function done(code,data){
-  $("#form").hidden=true; $("#done").hidden=false; $("#code").textContent=code; $("#discTxt").textContent=discText();
+  $("#form").hidden=true; $("#done").hidden=false; 
   { const g=$("#gbtn"); g.href=pub.googleUrl||"https://g.page/r/CVJDWa6HcJbbEBI/review"; g.hidden=false; }
   $("#story").onclick=()=>shareStory(data);
   window.scrollTo(0,0);
@@ -104,9 +79,7 @@ async function shareStory(d){
   if(logo.width){ const w=700, h=logo.height*w/logo.width; x.drawImage(logo,190,170+(360-h)/2,w,h); }
   x.textAlign="center"; x.fillStyle="#f3c64a"; x.font="120px sans-serif"; x.fillText("★".repeat(d.rating)+"☆".repeat(5-d.rating),540,720);
   x.fillStyle="#fff"; x.font="700 64px 'Baloo 2', Mukta, sans-serif";
-  const quote=d.text||[...d.tags].join("  ")||"बहुत बढ़िया तेल!";
-  let y=880; for(const line of wrap(x,"“"+quote+"”",880).slice(0,8)){ x.fillText(line,540,y); y+=90; }
-  if(d.text&&d.tags.length){ x.font="500 46px Mukta, sans-serif"; x.fillStyle="#f7ecc8"; for(const line of wrap(x,d.tags.join("  "),900).slice(0,2)){ y+=20; x.fillText(line,540,y); y+=60; } }
+  let y=880; if(d.text){ for(const line of wrap(x,"“"+d.text+"”",880).slice(0,8)){ x.fillText(line,540,y); y+=90; } }
   x.font="600 52px Mukta, sans-serif"; x.fillStyle="#f7ecc8"; x.fillText("— "+d.name,540,y+100);
   x.fillStyle="#fff"; x.font="700 60px Mukta, sans-serif"; x.fillText("@divineeliteoil",540,1700);
   x.font="500 40px Mukta, sans-serif"; x.fillStyle="#cfe3c9"; x.fillText("शुद्ध · प्राकृतिक · कोल्ड प्रेस तेल",540,1775);

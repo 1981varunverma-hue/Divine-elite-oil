@@ -252,13 +252,6 @@ function nextCnNo(){ let max=0; state.bills.filter(isRet).forEach(b=>{ const m=S
 // absolute-value view of a credit note, for printing
 const absView=b=>isRet(b)?{...b,sub:Math.abs(b.sub||0),tax:Math.abs(b.tax||0),total:Math.abs(b.total||0),paid:Math.abs(b.paid||0),discount:Math.abs(b.discount||0)}:b;
 const REVIEW_URL="https://1981varunverma-hue.github.io/Divine-elite-oil/review.html";
-const reviewDiscText=()=>{ const s=S(); return s.revDiscType==="flat"?"₹"+(+s.revDiscValue||50)+" छूट":(+s.revDiscValue||5)+"% छूट"; };
-async function checkReviewCode(raw){ const code=String(raw||"").trim().toUpperCase(); if(code.length!==6){ toast("6 अक्षर का कोड डालें"); return null; }
-  let r=null; try{ r=await FBX.get("reviews/"+code); }catch(_){ toast("कोड जाँच नहीं पाए, इंटरनेट देखें"); return null; }
-  if(!r){ toast("यह कोड नहीं मिला"); return null; } if(r.used){ toast("यह कोड पहले इस्तेमाल हो चुका ("+(r.usedBill||"")+")"); return null; }
-  return {code,r}; }
-async function markReviewUsed(code,r,billNo,how){ try{ const {id:_x,...rd}=r; await FBX.set("reviews/"+code,{...rd,used:true,usedBill:billNo,usedHow:how,usedAt:Date.now(),usedBy:meName()}); }catch(_){ toast("रिव्यू कोड इस्तेमाल दर्ज नहीं हुआ"); } }
-const reviewDiscAmt=gross=>{ const s=S(); return r2(s.revDiscType==="flat"?Math.min(gross,+s.revDiscValue||50):gross*(+s.revDiscValue||5)/100); };
 function nextBillNo(){ const s=S(); let max=0; state.bills.filter(b=>!isRet(b)).forEach(b=>{ const m=String(b.no||"").match(/(\d+)\s*$/); if(m) max=Math.max(max,+m[1]); }); return s.prefix+String(max+1).padStart(4,"0"); }
 
 function billText(b0){
@@ -406,7 +399,6 @@ function viewBill(v){
   <section class="card">
     <div class="row">
       <label>छूट (₹)<input type="number" step="any" min="0" id="d_disc" inputmode="decimal" value="${esc(draft.discount||"")}" placeholder="0"></label>
-      <label>⭐ रिव्यू कोड${draft.reviewCode?` <b style="color:var(--accent)">✓ ${esc(draft.reviewCode)} लगा</b>`:""}<span style="display:flex;gap:6px"><input id="d_rcode" value="${esc(draft.reviewCode||"")}" placeholder="जैसे AB7K2Q" style="text-transform:uppercase;flex:1;min-width:0" maxlength="6"><button class="btn small" type="button" id="d_rgo" style="flex:none">लगाएँ</button></span></label>
       <label>जमा राशि (₹)<input type="number" step="any" min="0" id="d_paid" inputmode="decimal" value="${esc(draft.paid)}" placeholder="${esc(c.total)} (पूरा)"></label>
       <label>पेमेंट का तरीका<select id="d_mode">${MODES.map(m=>`<option ${m===draft.mode?"selected":""}>${m}</option>`).join("")}</select></label>
     </div>
@@ -435,9 +427,6 @@ function viewBill(v){
   $("#scanBtn").onclick=()=>openScanner();
   $("#addLine").onclick=()=>{ draft.items.push({name:"",qty:1,unit:"लीटर",rate:0,gst:5,kgPerL:0.91}); render(); const el=$("#i_name_"+(draft.items.length-1)); if(el) el.focus(); };
   $("#d_disc").oninput=e=>{ draft.discount=+e.target.value||0; refreshTotals(); };
-  $("#d_rgo").onclick=async()=>{ const ok=await checkReviewCode($("#d_rcode").value); if(!ok) return; const {code,r}=ok;
-    const gross=draft.items.reduce((a,it)=>a+lineAmt(it),0); if(gross<=0){ toast("पहले सामान डालें, फिर कोड लगाएँ"); return; }
-    draft.reviewCode=code; draft.reviewDoc=r; draft.discount=reviewDiscAmt(gross); toast("रिव्यू छूट लग गई: "+inr(draft.discount)+" ("+r.name+")"); render(); };
   $("#d_paid").oninput=e=>{ draft.paid=e.target.value; refreshTotals(); };
   $("#d_mode").onchange=e=>{ draft.mode=e.target.value; if(draft.mode==="उधार"){ draft.paid="0"; render(); } };
   $("#clearBill").onclick=()=>{ draft=freshDraft(); render(); };
@@ -475,7 +464,6 @@ async function saveBill(){
     discount:+draft.discount||0, reviewCode:draft.reviewCode||"", sub:c.sub, tax:c.tax, total:c.total, paid, mode:draft.mode, gstOn:!!s.gstOn, createdAt:editing?(draft.editCreatedAt||Date.now()):Date.now(), createdBy:editing?(draft.createdBy||""):meName() };
   if(editing){ bill.editedAt=Date.now(); bill.editedBy=meName(); }
   await save("bills",id,bill);
-  if(draft.reviewCode&&draft.reviewDoc&&!editing) await markReviewUsed(draft.reviewCode,draft.reviewDoc,bill.no,"छूट");
   draft=freshDraft(); render(); toast(editing?"बिल बदल दिया गया":"बिल सेव हो गया");
   openBill(id);
 }
@@ -499,7 +487,6 @@ function openBill(id){
     <div class="row">
       ${due>0?`<button class="btn" id="mpaid">पूरा पेमेंट मिल गया</button>`:""}
       ${!ret&&!isPartner()?`<button class="btn" id="mret">↩️ वापसी (माल लौटाया)</button>`:""}
-      ${!ret&&!isPartner()&&!b.reviewCode?`<button class="btn" id="mrev">⭐ रिव्यू कैशबैक</button>`:""}
       ${isAdmin()&&!ret?`<button class="btn" id="medit">बिल बदलें</button>`:""}${isAdmin()?`<button class="btn ghost danger" id="mdel">${confirmDel===id?"पक्का हटाएं?":(ret?"वापसी हटाएं":"बिल हटाएं")}</button>`:""}
     </div>
     ${rets.length?`<div class="notice">इस बिल पर वापसी: ${rets.map(r=>`<button class="btn small ghost" data-oret="${esc(r.id)}">${esc(r.no)} · ${inr(Math.abs(r.total))}</button>`).join(" ")}</div>`:""}
@@ -512,15 +499,6 @@ function openBill(id){
   $("#mpdf").onclick=()=>downloadPdf(b,$("#mpdf"));
   $("#mcopy").onclick=()=>{ const t=billText(b); navigator.clipboard.writeText(t).then(()=>toast("कॉपी हो गया")).catch(()=>{ const r=document.createRange(); r.selectNodeContents($("#rcpt")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("टेक्स्ट चुन लिया, कॉपी करें"); }); };
   if($("#mret")) $("#mret").onclick=()=>openReturn(b.id);
-  if($("#mrev")) $("#mrev").onclick=()=>{ const box=document.createElement("div"); box.className="notice"; box.innerHTML=`<b>ग्राहक का रिव्यू कोड</b><div class="row" style="align-items:end"><label>कोड<input id="mrc" maxlength="6" style="text-transform:uppercase" placeholder="जैसे AB7K2Q"></label><button class="btn primary" type="button" id="mrgo" style="flex:none">लगाएँ</button></div>`;
-    $("#mrev").closest(".row").after(box); $("#mrev").remove(); $("#mrc").focus();
-    $("#mrgo").onclick=async()=>{ const ok=await checkReviewCode($("#mrc").value); if(!ok) return; const {code,r}=ok;
-      const s=S(); const gross=(b.items||[]).reduce((a,it)=>a+lineAmt(it),0); const amt=reviewDiscAmt(Math.max(0,gross-(+b.discount||0)));
-      const disc=r2((+b.discount||0)+amt); const c=calcBill(b.items||[],disc,!!b.gstOn,s.gstIncl);
-      const wasPaid=r2(+b.paid||0); const paid=Math.min(wasPaid,c.total); const cash=r2(wasPaid-paid);
-      await save("bills",b.id,{...b,discount:disc,sub:c.sub,tax:c.tax,total:c.total,paid,reviewCode:code,reviewCashback:cash,reviewDisc:amt});
-      await markReviewUsed(code,r,b.no,cash>0?"कैशबैक":"छूट");
-      toast(cash>0?"ग्राहक को ₹"+cash+" नकद वापस दें (कैशबैक)":"बिल में ₹"+amt+" की छूट लग गई"); openBill(b.id); }; };
   root.querySelectorAll("[data-oret]").forEach(x=>x.onclick=()=>openBill(x.dataset.oret));
   if($("#mpaid")) $("#mpaid").onclick=async()=>{ await save("bills",b.id,{...b,paid:b.total,mode:b.mode==="उधार"?"नकद":b.mode}); toast("पेमेंट दर्ज हो गया"); openBill(b.id); };
   if($("#medit")) $("#medit").onclick=()=>{ root.innerHTML=""; confirmDel=null;
@@ -820,11 +798,11 @@ function openReviews(){
   const root=$("#modalRoot");
   root.innerHTML=`<div class="modal" id="mbg"><div class="card" role="dialog" aria-label="रिव्यू">
     <div class="row" style="align-items:center"><h3>⭐ ग्राहकों के रिव्यू</h3><button class="btn ghost small" id="rvx" style="flex:none">बंद करें</button></div>
-    <p class="muted" style="margin:0;font-size:.9rem">ग्राहक रिव्यू QR स्कैन करके रिव्यू देता है और उसे कोड मिलता है। उसी बिल में “⭐ रिव्यू कोड” डालें (${esc(reviewDiscText())})। बिल सेव हो चुका हो तो बिल खोलकर “⭐ रिव्यू कैशबैक” दबाएँ।</p>
+    <p class="muted" style="margin:0;font-size:.9rem">ग्राहक रिव्यू QR स्कैन करके अपनी राय देता है। Google की नीति के कारण रिव्यू के बदले कोई छूट या इनाम न दें।</p>
     <div class="list">${rv.length?rv.map(r=>`<div class="li"><div class="main"><b>${"★".repeat(+r.rating||0)}<span class="muted">${"☆".repeat(5-(+r.rating||0))}</span> ${esc(r.name||"")}</b>
       <span style="font-size:.9rem">${esc(r.text||"")}</span><span class="muted" style="font-size:.8rem">${esc((r.tags||[]).join(" · "))} · ${esc(r.phone||"")} · ${r.createdAt?esc(new Date(r.createdAt).toLocaleDateString("en-IN")):""}</span></div>
-      <div style="text-align:right"><span class="pill ${r.used?"ok":"due"}">${esc(r.id)}</span><br><span class="muted" style="font-size:.75rem">${r.used?"इस्तेमाल: "+esc(r.usedBill||""):"अभी बाकी"}</span>
-      ${r.phone?`<br><a class="btn small wa" target="_blank" rel="noopener" href="${esc(waLink(r.phone,"नमस्ते "+(r.name||"")+" जी, Divine Elite Oil को रिव्यू देने के लिए धन्यवाद 🙏 आपसे फिर मिलने का इंतज़ार रहेगा।"))}">धन्यवाद भेजें</a>`:""}</div></div>`).join(""):`<div class="empty">अभी कोई रिव्यू नहीं। सेटिंग में “रिव्यू QR” का पोस्टर दुकान पर लगाएँ।</div>`}</div>
+      <div style="text-align:right">
+      ${r.phone?`<a class="btn small wa" target="_blank" rel="noopener" href="${esc(waLink(r.phone,"नमस्ते "+(r.name||"")+" जी, Divine Elite Oil को रिव्यू देने के लिए धन्यवाद 🙏 आपसे फिर मिलने का इंतज़ार रहेगा।"))}">धन्यवाद भेजें</a>`:""}</div></div>`).join(""):`<div class="empty">अभी कोई रिव्यू नहीं। सेटिंग में “रिव्यू QR” का पोस्टर दुकान पर लगाएँ।</div>`}</div>
   </div></div>`;
   $("#rvx").onclick=()=>{ root.innerHTML=""; };
 }
@@ -1060,9 +1038,7 @@ function viewSettings(v){
     <div><button class="btn primary" type="submit">सेव करें</button></div>
   </form>
   <section class="card">
-    <h3>⭐ रिव्यू पर छूट</h3>
-    <div class="row"><label>छूट का तरीका<select id="rv_type"><option value="pct" ${S().revDiscType!=="flat"?"selected":""}>प्रतिशत (%)</option><option value="flat" ${S().revDiscType==="flat"?"selected":""}>सीधे रुपये (₹)</option></select></label>
-      <label>कितनी<input type="number" min="0" step="any" id="rv_val" value="${esc(S().revDiscValue||5)}"></label></div>
+    <h3>⭐ रिव्यू</h3>
     <label>Google रिव्यू का लिंक (अगर है)<input id="rv_g" value="${esc(S().googleReviewUrl||GOOGLE_REVIEW)}" placeholder="https://g.page/r/..."></label>
     <div class="row"><button class="btn primary" type="button" id="rv_save">सेव करें</button><button class="btn" type="button" id="rv_qr">QR पोस्टर (रिव्यू + सोशल मीडिया)</button></div>
     <p class="muted" style="margin:0;font-size:.85rem">रिव्यू पेज: ${esc(REVIEW_URL)}</p>
@@ -1092,10 +1068,10 @@ function viewSettings(v){
   $("#s_gst").onchange=e=>{ $("#gstrow").hidden=!e.target.checked; };
   $("#sf").onsubmit=async e=>{ e.preventDefault(); await save("settings",null,{name:$("#s_name").value.trim()||"Divine Elite Oil",phone:$("#s_phone").value.trim(),address:$("#s_addr").value.trim(),prefix:$("#s_prefix").value.trim()||"DEO-",footer:$("#s_footer").value.trim(),gstOn:$("#s_gst").checked,gstin:$("#s_gstin").value.trim(),gstIncl:$("#s_incl").value==="1"}); toast("सेटिंग सेव हो गई"); };
   $("#stickBtn").onclick=()=>openStickers();
-  $("#rv_save").onclick=async()=>{ const t=$("#rv_type").value, val=+$("#rv_val").value||0, g=$("#rv_g").value.trim();
+  $("#rv_save").onclick=async()=>{ const g=$("#rv_g").value.trim();
     if(g&&!/^https:\/\//.test(g)){ toast("Google लिंक https:// से शुरू होना चाहिए"); return; }
-    await save("settings",null,{revDiscType:t,revDiscValue:val,googleReviewUrl:g});
-    try{ await FBX.set("meta/public",{discType:t,discValue:val,googleUrl:g}); toast("रिव्यू सेटिंग सेव हो गई"); }catch(_){ toast("रिव्यू पेज तक सेटिंग नहीं पहुँची (Rules देखें)"); } };
+    await save("settings",null,{googleReviewUrl:g});
+    try{ await FBX.set("meta/public",{googleUrl:g}); toast("रिव्यू सेटिंग सेव हो गई"); }catch(_){ toast("रिव्यू पेज तक सेटिंग नहीं पहुँची (Rules देखें)"); } };
   $("#rv_qr").onclick=async()=>{ const b=$("#rv_qr"); b.disabled=true; try{ await makeReviewPoster(); }catch(_){ toast("पोस्टर नहीं बना, इंटरनेट देखें"); } b.disabled=false; };
   $("#addP").onclick=()=>editProduct(null);
   $("#bkDown").onclick=async()=>{
