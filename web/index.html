@@ -812,7 +812,7 @@ function viewCustomers(v){
   if(q){ const qd=q.replace(/\D/g,""); cs=cs.filter(c=>(c.name+" "+(c.phone||"")+" "+(c.address||"")+" "+(c.gstin||"")+" "+(c.note||"")).toLowerCase().includes(q)||(qd.length>=4&&String(c.phone||"").replace(/\D/g,"").includes(qd))); }
   cs.sort((a,b)=>b.st.due-a.st.due||a.name.localeCompare(b.name));
   const rv=state.reviews; const avg=rv.length?(rv.reduce((a,r)=>a+(+r.rating||0),0)/rv.length).toFixed(1):"";
-  v.innerHTML=`<div class="row" style="align-items:center"><h2>ग्राहक</h2><button class="btn" id="revBtn" style="flex:none">⭐ रिव्यू ${rv.length?`(${rv.length} · ${avg}★)`:""}</button><button class="btn primary" id="addC" style="flex:none">+ नया ग्राहक</button></div>
+  v.innerHTML=`<div class="row" style="align-items:center"><h2>ग्राहक</h2><button class="btn" id="revBtn" style="flex:none">⭐ रिव्यू ${rv.length?`(${rv.length} · ${avg}★)`:""}</button>${isAdmin()?`<button class="btn" id="impC" style="flex:none">📥 Excel से जोड़ें</button>`:""}<button class="btn primary" id="addC" style="flex:none">+ नया ग्राहक</button></div>
   <section class="card">
     <label>ग्राहक खोजें<input id="cq" value="${esc(ui.custQ)}" placeholder="नाम, GSTIN, पता या फ़ोन नंबर"></label>
     <div class="list">${cs.length?cs.map(c=>`<div class="li">
@@ -829,6 +829,7 @@ function viewCustomers(v){
   $("#revBtn").onclick=()=>openReviews();
   $("#cq").oninput=e=>{ ui.custQ=e.target.value; render(); };
   $("#addC").onclick=()=>editCustomer(null);
+  if($("#impC")) $("#impC").onclick=()=>importCustomers();
   v.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editCustomer(b.dataset.edit));
   v.querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>openCustomer(b.dataset.detail));
   v.querySelectorAll("[data-bill]").forEach(b=>b.onclick=()=>{ const c=state.customers.find(x=>x.id===b.dataset.bill); draft=freshDraft(); draft.customerId=c.id; draft.customerName=c.name; draft.customerPhone=c.phone||""; tab="bill"; render(); window.scrollTo(0,0); });
@@ -854,6 +855,52 @@ function openCustomer(id){
   </div></div>`;
   $("#mclose").onclick=()=>{ root.innerHTML=""; }; $("#mbg").onclick=e=>{ if(e.target.id==="mbg") root.innerHTML=""; };
   root.querySelectorAll("[data-ob]").forEach(b=>b.onclick=()=>openBill(b.dataset.ob));
+}
+// ---------- Import customers from Excel / CSV (admin only) ----------
+// Reads the first sheet, finds the name and mobile columns, cleans them, skips numbers already in the app
+// and repeats inside the file, and shows a preview. Nothing is saved until "जोड़ें" is pressed.
+const XLSX_URL="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+function loadScript(src){ return new Promise((ok,bad)=>{ if(window.XLSX) return ok(); const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=bad; document.head.appendChild(s); }); }
+const nicePhone=p=>{ let d=String(p??"").replace(/\.0+$/,"").replace(/\D/g,""); if(d.length===12&&d.startsWith("91")) d=d.slice(2); if(d.length===11&&d[0]==="0") d=d.slice(1); return d; };
+const niceName=n=>String(n??"").replace(/\s+/g," ").trim().replace(/\.+$/,"").split(" ").map(w=>w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1).toLowerCase()).join(" ");
+function parseCustomerRows(rows){
+  const head=(rows[0]||[]).map(h=>String(h??"").toLowerCase());
+  let ni=head.findIndex(h=>/name|नाम/.test(h)), pi=head.findIndex(h=>/mob|phone|number|no\.|नंबर|फ़ोन|फोन/.test(h));
+  let body=rows.slice(1);
+  if(ni<0&&pi<0){ ni=0; pi=1; body=rows; } else { if(ni<0) ni=pi===0?1:0; if(pi<0) pi=ni===0?1:0; }
+  const known=new Set(state.customers.map(c=>nicePhone(c.phone)).filter(Boolean));
+  const seen=new Set(), add=[], skip=[];
+  body.forEach(r=>{ const name=niceName(r[ni]), phone=nicePhone(r[pi]); if(!name&&!phone) return;
+    if(!name){ skip.push({name:"(नाम नहीं)",phone,why:"नाम नहीं"}); return; }
+    if(phone&&phone.length!==10){ skip.push({name,phone,why:"नंबर 10 अंक का नहीं"}); return; }
+    if(phone&&known.has(phone)){ skip.push({name,phone,why:"पहले से ऐप में"}); return; }
+    if(phone&&seen.has(phone)){ skip.push({name,phone,why:"फ़ाइल में दोबारा"}); return; }
+    if(phone) seen.add(phone); add.push({name,phone}); });
+  return {add,skip};
+}
+function importCustomers(){
+  const inp=document.createElement("input"); inp.type="file"; inp.accept=".xlsx,.xls,.csv";
+  inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return;
+    try{ await loadScript(XLSX_URL); const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
+      showImport(parseCustomerRows(rows)); }
+    catch(e){ toast("फ़ाइल नहीं पढ़ी जा सकी"); } };
+  inp.click();
+}
+function showImport({add,skip}){
+  const root=$("#modalRoot");
+  root.innerHTML=`<div class="modal" id="mbg"><div class="card" role="dialog" aria-label="ग्राहक जोड़ें">
+    <div class="row" style="align-items:center"><h3>Excel से ग्राहक</h3><button class="btn ghost small" id="mclose" style="flex:none">बंद करें</button></div>
+    <p class="muted" style="margin:0">${add.length} नए ग्राहक जुड़ेंगे${skip.length?` · ${skip.length} छोड़े जाएंगे`:""}</p>
+    <div class="list" style="max-height:45vh;overflow:auto">${add.map(c=>`<div class="li"><div class="main"><b>${esc(c.name)}</b><span class="muted" style="font-size:.85rem">${esc(c.phone||"नंबर नहीं")}</span></div></div>`).join("")}
+    ${skip.map(c=>`<div class="li"><div class="main"><b>${esc(c.name)}</b><span class="muted" style="font-size:.85rem">${esc(c.phone||"")} · छोड़ा: ${esc(c.why)}</span></div></div>`).join("")}</div>
+    <div class="row"><button class="btn primary" id="impGo" ${add.length?"":"disabled"}>${add.length} ग्राहक जोड़ें</button><button class="btn ghost" id="impX">रद्द करें</button></div>
+  </div></div>`;
+  const close=()=>{ root.innerHTML=""; };
+  $("#mclose").onclick=close; $("#impX").onclick=close; $("#mbg").onclick=e=>{ if(e.target.id==="mbg") close(); };
+  $("#impGo").onclick=async()=>{ $("#impGo").disabled=true; $("#impGo").textContent="जोड़ रहे हैं…"; let n=0;
+    try{ for(const c of add){ await save("customers",uid(),{name:c.name,phone:c.phone,address:"",note:"",gstin:"",createdAt:Date.now()}); n++; } close(); toast(n+" ग्राहक जुड़ गए"); }
+    catch(e){ close(); toast(n+" जुड़े, बाकी नहीं जुड़ पाए। फिर से कोशिश करें"); } };
 }
 let confirmCDel=null;
 function editCustomer(id){
